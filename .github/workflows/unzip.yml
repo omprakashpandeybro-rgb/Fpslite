@@ -1,0 +1,25 @@
+name: Unzip
+on:
+  workflow_dispatch:
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip file
+        run: |
+          unzip -o "*.zip"
+          rm -f *.zip
+          for d in */; do
+            if [ -f "$d/settings.gradle" ] || [ -f "$d/settings.gradle.kts" ] || [ -d "$d/app" ]; then
+              cp -r "$d". .
+              rm -rf "$d"
+            fi
+          done
+      - name: Commit files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Unzipped" || echo "nothing to commit"
+          git push
